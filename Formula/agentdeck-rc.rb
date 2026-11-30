@@ -5,12 +5,12 @@
 class AgentdeckRc < Formula
   desc "CLI for managing multiple Codex/Claude providers, usage, and credentials"
   homepage "https://github.com/kitdine/agent-deck"
-  url "https://github.com/kitdine/agent-deck/releases/download/v0.6.5-rc.2/" \
-      "agentdeck_v0.6.5-rc.2_darwin_#{on_arch_conditional arm: "arm64", intel: "amd64"}.tar.gz"
-  version "0.6.5-rc.2"
+  url "https://github.com/kitdine/agent-deck/releases/download/v0.8.0-rc.1/" \
+      "agentdeck_v0.8.0-rc.1_darwin_#{on_arch_conditional arm: "arm64", intel: "amd64"}.tar.gz"
+  version "0.8.0-rc.1"
   sha256 on_arch_conditional(
-    arm:   "e2106d9d5747dd71956664bcba7ec302c5904422586dcc0ba0bd20308701e403",
-    intel: "d4d3408aa264b5e0240e127b7eede2617b93bdc4c43bd1e3a7ce8b6a1c07eae0",
+    arm:   "992e3737871768da43da88419eb09b5038e6f61ea6b5d9358527f9421a75b675",
+    intel: "9039c605e877ab05f79331e93268d76374aa7341aded03ae0871c2beb01b8b7b",
   )
   license "MIT"
 
@@ -25,6 +25,12 @@ class AgentdeckRc < Formula
 
   def caveats
     <<~EOS
+      Make this installation the owner of your AgentDeck state, once:
+        #{opt_bin}/agentdeck install claim
+      Until then, agentdeck uses isolated state in ~/.agentdeck-dev. Upgrades
+      keep ownership automatically. If another installation, such as the
+      AgentDeck app or make install, owns your state, quit it and add --takeover.
+
       Project-attribution wrappers are optional and only act when a provider
       routes through a declared Headroom wrapper. With no eligibility marker,
       wrappers invoke the real client without starting AgentDeck. When the
@@ -46,7 +52,7 @@ class AgentdeckRc < Formula
 
   test do
     output = shell_output("#{bin}/agentdeck version")
-    assert_match "Release Version: v0.6.5-rc.2", output
+    assert_match "Release Version: v0.8.0-rc.1", output
     refute_match "dev", output
     assert_path_exists bash_completion/"agentdeck"
     assert_path_exists zsh_completion/"_agentdeck"
