@@ -5,12 +5,12 @@
 class AgentdeckRc < Formula
   desc "CLI for managing multiple Codex/Claude providers, usage, and credentials"
   homepage "https://github.com/kitdine/agent-deck"
-  url "https://github.com/kitdine/agent-deck/releases/download/v0.9.0-rc.2/" \
-      "agentdeck_v0.9.0-rc.2_darwin_#{on_arch_conditional arm: "arm64", intel: "amd64"}.tar.gz"
-  version "0.9.0-rc.2"
+  url "https://github.com/kitdine/agent-deck/releases/download/v0.9.0-rc.3/" \
+      "agentdeck_v0.9.0-rc.3_darwin_#{on_arch_conditional arm: "arm64", intel: "amd64"}.tar.gz"
+  version "0.9.0-rc.3"
   sha256 on_arch_conditional(
-    arm:   "aa5dccf6784c761cbd598d6304623b8cd844b43a0b5d3e6714375231ed5496b5",
-    intel: "8e68d6ee9fb432b97dad382acf78b860ddbaab0efe72294a9b737c9ad3922b9e",
+    arm:   "e1b8e46caa598bb857065ec5188d996130a9703403516a33dca84b964fee5210",
+    intel: "e7226036bc9cca68537151018ca6c89ff842e05508333908c4cc0fdc16fbe99a",
   )
   license "MIT"
 
@@ -52,7 +52,7 @@ class AgentdeckRc < Formula
 
   test do
     output = shell_output("#{bin}/agentdeck version")
-    assert_match "Release Version: v0.9.0-rc.2", output
+    assert_match "Release Version: v0.9.0-rc.3", output
     refute_match "dev", output
     assert_path_exists bash_completion/"agentdeck"
     assert_path_exists zsh_completion/"_agentdeck"
