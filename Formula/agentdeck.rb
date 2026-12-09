@@ -5,12 +5,12 @@
 class Agentdeck < Formula
   desc "CLI for managing multiple Codex/Claude providers, usage, and credentials"
   homepage "https://github.com/kitdine/agent-deck"
-  url "https://github.com/kitdine/agent-deck/releases/download/v0.7.5/" \
-      "agentdeck_v0.7.5_darwin_#{on_arch_conditional arm: "arm64", intel: "amd64"}.tar.gz"
-  version "0.7.5"
+  url "https://github.com/kitdine/agent-deck/releases/download/v0.9.0/" \
+      "agentdeck_v0.9.0_darwin_#{on_arch_conditional arm: "arm64", intel: "amd64"}.tar.gz"
+  version "0.9.0"
   sha256 on_arch_conditional(
-    arm:   "c1cec1046281123d9134406f90836c611dc5a8154989bf4235fd013b32822134",
-    intel: "1a35debf13a5aca91fc79ba0f13cdde55d8d2f4f4d96c0cade5dbf3c64338713",
+    arm:   "db33a0be57e99ab1d028fb53a8b04300e513d9ae207e2249d71d8001e0d60598",
+    intel: "1b65938384479789d57c3d2463893ba289f579a3c572c6e52aa542441ce46fe9",
   )
   license "MIT"
 
@@ -52,7 +52,7 @@ class Agentdeck < Formula
 
   test do
     output = shell_output("#{bin}/agentdeck version")
-    assert_match "Release Version: v0.7.5", output
+    assert_match "Release Version: v0.9.0", output
     refute_match "dev", output
     assert_path_exists bash_completion/"agentdeck"
     assert_path_exists zsh_completion/"_agentdeck"
