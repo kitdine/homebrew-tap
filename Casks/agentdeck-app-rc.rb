@@ -4,11 +4,11 @@
 # Installs the notarized AgentDeck desktop app, its embedded helper, and the
 # shell completions packaged inside the bundle.
 cask "agentdeck-app-rc" do
-  version "0.9.0-rc.4"
-  sha256 "7880be1987911ec506f9928fa188927b01dbd83f7cefbb30777aac4ebf4dbf62"
+  version "0.10.0-rc.1"
+  sha256 "c39416ad68759b3b4db2e0e5f09325d303dc55060d234a3213c661cdcc1cd533"
 
-  url "https://github.com/kitdine/agent-deck/releases/download/v0.9.0-rc.4/" \
-      "AgentDeck_v0.9.0-rc.4_universal.dmg"
+  url "https://github.com/kitdine/agent-deck/releases/download/v0.10.0-rc.1/" \
+      "AgentDeck_v0.10.0-rc.1_universal.dmg"
   name "AgentDeck"
   desc "Menu bar app and widget for Codex/Claude usage, sessions, and providers"
   homepage "https://github.com/kitdine/agent-deck"
