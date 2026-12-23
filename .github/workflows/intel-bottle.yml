@@ -13,7 +13,7 @@ on:
         description: Formula to build
         type: choice
         required: true
-        options: [nmap, git]
+        options: [nmap, git, source-highlight]
 
 permissions:
   contents: write
@@ -70,15 +70,15 @@ jobs:
           set -euo pipefail
           prefix="$(brew --prefix kitdine/tap/$FORMULA)"
           ls "$prefix/bin"
-          # Every Mach-O file may link only to libraries shipped with macOS.
+          # Every Mach-O file may link only to libraries shipped with macOS or the formula's own.
           find -L "$prefix" -type f -perm -u+x -print0 | xargs -0 file | awk -F: '/Mach-O/{print $1}' | sort -u > macho.txt
           test -s macho.txt
           while read -r f; do
-            if otool -L "$f" | tail -n +2 | awk '{print $1}' | grep -vE '^(/usr/lib/|/System/)'; then
+            if otool -L "$f" | tail -n +2 | awk '{print $1}' | grep -vE "^(/usr/lib/|/System/|$(brew --prefix)/(Cellar|opt)/$FORMULA/)"; then
               echo "non-system library in $f"; exit 1
             fi
           done < macho.txt
-          echo "$(wc -l < macho.txt) Mach-O files link only to system libraries"
+          echo "$(wc -l < macho.txt) Mach-O files link only to system or own libraries"
           # Command-level checks live in each formula's test block.
           brew linkage --test kitdine/tap/$FORMULA
           brew test --verbose kitdine/tap/$FORMULA

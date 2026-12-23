@@ -33,3 +33,13 @@ Same files as homebrew-core's git, including `git-credential-osxkeychain`,
 `git-credential-netrc`, `git-jump`, and the default `osxkeychain` helper, but
 with pcre2 and gettext linked statically. Built by the same workflow as nmap.
 homebrew-core's `git` must be uninstalled first, since both are named `git`.
+
+## source-highlight (self-contained, Intel macOS bottle)
+
+```bash
+brew install kitdine/tap/source-highlight
+```
+
+Same files as homebrew-core's source-highlight, but with boost linked
+statically. Built by the same workflow as nmap and git. homebrew-core's
+`source-highlight` must be uninstalled first, since both have the same name.
