@@ -15,6 +15,11 @@ class GnuTar < Formula
   license "GPL-3.0-or-later"
   revision 1
 
+  bottle do
+    root_url "https://github.com/kitdine/homebrew-tap/releases/download/gnu-tar-1.35"
+    sha256 cellar: :any_skip_relocation, sequoia: "ebf2fc628bfbe2ed598bb90df398bf85210cb0191b31254b02c4a09c83ee7034"
+  end
+
   depends_on :macos
 
   def install
