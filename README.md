@@ -64,3 +64,15 @@ Same files as homebrew-core's gnupg and pinentry, with every library linked
 statically. Built by the same workflow as nmap and git. homebrew-core's `gnupg`
 and `pinentry` must be uninstalled first. Library security fixes need a resource
 bump in the formula and a rebuild.
+
+## graphviz (self-contained, Intel macOS bottle)
+
+```bash
+brew install kitdine/tap/graphviz
+```
+
+Same commands, plugins and output formats as homebrew-core's graphviz. The
+libraries its plugins load (cairo, pango, librsvg, gd and so on) are bundled in
+the formula's own `libexec`. Built by the same workflow as nmap and git.
+homebrew-core's `graphviz` must be uninstalled first, since both have the same
+name. Library security fixes need a resource bump in the formula and a rebuild.
