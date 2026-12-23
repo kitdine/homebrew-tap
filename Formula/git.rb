@@ -85,6 +85,8 @@ class Git < Formula
     resource("gettext").stage do
       # Same Clang and iconv workarounds as homebrew-core's gettext formula.
       cflags = "#{ENV.cflags} -Wno-incompatible-function-pointer-types"
+      # Skip gettext's `spit` tool: it is not needed here, and an installed json-c breaks its build.
+      inreplace "gettext-tools/configure", "-ljson-c", "-ljson-c-disabled"
       system "./configure", "--prefix=#{static}", "--disable-shared", "--enable-static",
              "--with-included-gettext", "--with-included-glib", "--with-included-libcroco",
              "--with-included-libunistring", "--disable-java", "--disable-csharp", "--without-emacs",
