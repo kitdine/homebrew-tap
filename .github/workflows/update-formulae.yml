@@ -1,0 +1,47 @@
+name: Weekly formula update
+
+# Looks for newer releases of the self-contained formulae and the libraries they
+# bundle. Each one that has any is built and tested by intel-bottle.yml, which
+# commits the new version together with its bottle. If the build fails, main
+# keeps the old version, so `brew upgrade` never has to compile.
+
+on:
+  schedule:
+    - cron: "23 19 * * 0" # Monday 03:23 in China
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-formulae
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      formulae: ${{ steps.check.outputs.formulae }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update_formula.py nmap git source-highlight gnu-tar gnupg graphviz | tee report.txt
+          echo "formulae=$(tail -n 1 report.txt)" >> "$GITHUB_OUTPUT"
+          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  bottle:
+    needs: check
+    if: needs.check.outputs.formulae != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        formula: ${{ fromJSON(needs.check.outputs.formulae) }}
+    uses: ./.github/workflows/intel-bottle.yml
+    with:
+      formula: ${{ matrix.formula }}
+      update: true
