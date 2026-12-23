@@ -21,6 +21,11 @@ class Gnupg < Formula
     regex(/The current version of GnuPG is v?(\d+(?:\.\d+)+)\. /i)
   end
 
+  bottle do
+    root_url "https://github.com/kitdine/homebrew-tap/releases/download/gnupg-2.5.25"
+    sha256 sequoia: "894273f7c0cf6acf6828d3886d7a84aa31589c012fb28f099101e63ef0d79ef0"
+  end
+
   depends_on "pkgconf" => :build
   depends_on :macos
 
