@@ -23,6 +23,11 @@ class Graphviz < Formula
     regex(/href=.*?graphviz[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
+  bottle do
+    root_url "https://github.com/kitdine/homebrew-tap/releases/download/graphviz-16.1.3"
+    sha256 sequoia: "a24a95eb89ced2b1e13cd7dea8d21dad17dbe43039f602034f50cb1574a5026d"
+  end
+
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on :macos
