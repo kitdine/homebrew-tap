@@ -23,6 +23,11 @@ class Nmap < Formula
     regex(/href=.*?nmap[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
+  bottle do
+    root_url "https://github.com/kitdine/homebrew-tap/releases/download/nmap-7.993"
+    sha256 sequoia: "65717b2223de83d01ee2486593735413b7a9d43b9c9dcf13b95b259e6468175a"
+  end
+
   depends_on :macos
 
   uses_from_macos "bison" => :build
