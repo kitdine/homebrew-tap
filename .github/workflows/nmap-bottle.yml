@@ -1,0 +1,104 @@
+name: nmap bottle (Intel macOS)
+
+# Builds the Formula/nmap.rb bottle on the last x86_64 GitHub macOS runner,
+# publishes it as a GitHub Release asset, and commits the bottle block back to
+# main so `brew install kitdine/tap/nmap` pours it instead of compiling.
+# Run manually after changing the formula's version.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nmap-bottle
+  cancel-in-progress: false
+
+jobs:
+  bottle:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_DEVELOPER: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use this checkout as the kitdine/tap tap
+        run: |
+          set -euo pipefail
+          uname -m
+          sw_vers
+          taps="$(brew --repository)/Library/Taps/kitdine"
+          mkdir -p "$taps"
+          rm -rf "$taps/homebrew-tap"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+          brew --version
+          # Homebrew 7 refuses formulae from taps that are not trusted.
+          if brew commands --quiet | grep -qx trust; then brew trust kitdine/tap; fi
+
+      - name: Read formula version
+        id: meta
+        run: |
+          set -euo pipefail
+          version="$(brew info --json=v2 kitdine/tap/nmap | jq -r '.formulae[0].versions.stable')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=nmap-$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build bottle
+        run: brew install --build-bottle --verbose kitdine/tap/nmap
+
+      - name: Verify commands and linkage
+        run: |
+          set -euo pipefail
+          prefix="$(brew --prefix kitdine/tap/nmap)"
+          for cmd in nmap ncat nping ndiff; do
+            test -x "$prefix/bin/$cmd" || { echo "missing $cmd"; exit 1; }
+          done
+          ls "$prefix/bin"
+          for cmd in nmap ncat nping; do
+            "$prefix/bin/$cmd" --version | head -1
+            otool -L "$prefix/bin/$cmd"
+            file "$prefix/bin/$cmd"
+          done
+          "$prefix/bin/ndiff" --help | head -1
+          brew linkage --test kitdine/tap/nmap
+          brew test --verbose kitdine/tap/nmap
+
+      - name: Create bottle
+        run: |
+          set -euo pipefail
+          root_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.meta.outputs.tag }}"
+          brew bottle --json --root-url="$root_url" kitdine/tap/nmap
+          ls -la *.bottle.*
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          json="$(ls *.bottle.json)"
+          local_file="$(jq -r '.[].bottle.tags[].local_filename' "$json")"
+          url_file="$(jq -r '.[].bottle.tags[].filename' "$json")"
+          if [ "$local_file" != "$url_file" ]; then mv "$local_file" "$url_file"; fi
+          tag="${{ steps.meta.outputs.tag }}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "nmap ${{ steps.meta.outputs.version }} bottle (Intel macOS)" \
+              --notes "Self-contained nmap bottle built by .github/workflows/nmap-bottle.yml on macos-15-intel."
+          fi
+          gh release upload "$tag" "$url_file" --clobber
+
+      - name: Commit bottle block to main
+        run: |
+          set -euo pipefail
+          brew bottle --merge --write --no-commit ./*.bottle.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/nmap.rb
+          if git diff --cached --quiet; then echo "bottle block unchanged"; exit 0; fi
+          git commit -m "nmap ${{ steps.meta.outputs.version }}: add Intel macOS bottle"
+          git pull --rebase origin main
+          git push origin HEAD:main
