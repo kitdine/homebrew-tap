@@ -63,11 +63,15 @@ jobs:
           fi
 
       # homebrew-core has no Intel bottles, and --build-bottle refuses to compile dependencies.
-      - name: Install build dependencies
+      - name: Install or upgrade build dependencies
         run: |
           set -euo pipefail
           for dep in $(brew deps --direct --include-build "kitdine/tap/$FORMULA"); do
-            brew list --formula "$dep" >/dev/null 2>&1 || brew install --build-from-source "$dep"
+            if ! brew list --formula "$dep" >/dev/null 2>&1; then
+              brew install --build-from-source "$dep"
+            elif [ -n "$(brew outdated --formula --quiet "$dep" || true)" ]; then
+              brew upgrade --build-from-source "$dep"
+            fi
           done
 
       - name: Build bottle
