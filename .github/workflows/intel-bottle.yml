@@ -4,7 +4,8 @@ run-name: "${{ inputs.formula }} bottle (Intel macOS)"
 # Builds a self-contained Formula/<formula>.rb bottle on the last x86_64 GitHub macOS runner,
 # publishes it as a GitHub Release asset, and commits the bottle block back to
 # main so `brew install kitdine/tap/<formula>` pours it instead of compiling.
-# Run manually after changing the formula's version.
+# Run manually after changing a formula, or by update-formulae.yml, which also
+# bumps the formula first; the bump is committed only if everything passes.
 
 on:
   workflow_dispatch:
@@ -14,6 +15,15 @@ on:
         type: choice
         required: true
         options: [nmap, git, source-highlight, gnu-tar, gnupg, graphviz]
+  workflow_call:
+    inputs:
+      formula:
+        type: string
+        required: true
+      update:
+        description: Bump the formula and its bundled libraries before building
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +44,15 @@ jobs:
       FORMULA: ${{ inputs.formula }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Bump to the newest releases
+        if: inputs.update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update_formula.py --write "$FORMULA"
+          git diff --stat
 
       - name: Use this checkout as the kitdine/tap tap
         run: |
@@ -127,5 +146,10 @@ jobs:
           git add Formula/$FORMULA.rb
           if git diff --cached --quiet; then echo "bottle block unchanged"; exit 0; fi
           git commit -m "$FORMULA ${{ steps.meta.outputs.version }}: add Intel macOS bottle"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Other bottles may be pushed at the same moment.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1

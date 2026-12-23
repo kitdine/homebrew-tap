@@ -10,6 +10,15 @@ agentdeck version
 The formula installs the release binary only. Formula version and checksums
 are updated manually per release.
 
+## Weekly updates
+
+`.github/workflows/update-formulae.yml` runs every Monday (and on demand). It
+compares nmap, git, source-highlight, gnu-tar, gnupg, graphviz and the libraries
+they bundle with homebrew-core, bumps what is outdated, and builds and tests the
+Intel bottle. The new version reaches `main` only together with a working
+bottle. A failed build leaves `main` as it was and GitHub reports the failure.
+Bundled readline patches are only reported, not applied. AgentDeck is not included.
+
 ## nmap (self-contained, Intel macOS bottle)
 
 ```bash
