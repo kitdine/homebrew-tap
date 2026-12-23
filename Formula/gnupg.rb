@@ -212,7 +212,8 @@ class Gnupg < Formula
 
     resource("libgpg-error").stage do
       # The library looks up its message catalogs at run time, so ship them with this formula.
-      system "./configure", *static_args, "--disable-doc", "--disable-tests",
+      # Its doc directory has to be built: it holds yat2m, which generates the gnupg man pages.
+      system "./configure", *static_args, "--disable-tests",
              "--localedir=#{opt_share}/locale"
       system "make", "install", "localedir=#{share}/locale"
     end
@@ -262,6 +263,7 @@ class Gnupg < Formula
     # gpgscm otherwise hard-codes /tmp on Unix.
     inreplace "tests/gpgscm/tests.scm", "(get-temp-path)", '(getenv "TMPDIR")'
 
+    odie "yat2m is missing, so the man pages cannot be built" unless (static/"bin/yat2m").executable?
     mkdir "build" do
       system "../configure", "--disable-silent-rules",
                              "--enable-all-tests",
