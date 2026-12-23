@@ -53,3 +53,14 @@ brew install kitdine/tap/gnu-tar
 Same files as homebrew-core's gnu-tar (`gtar`), linked only to system libraries.
 Built by the same workflow as nmap and git. homebrew-core's `gnu-tar` must be
 uninstalled first, since both have the same name.
+
+## gnupg (self-contained with pinentry, Intel macOS bottle)
+
+```bash
+brew install kitdine/tap/gnupg
+```
+
+Same files as homebrew-core's gnupg and pinentry, with every library linked
+statically. Built by the same workflow as nmap and git. homebrew-core's `gnupg`
+and `pinentry` must be uninstalled first. Library security fixes need a resource
+bump in the formula and a rebuild.
