@@ -8,7 +8,7 @@
 # upgrading it compiles that whole chain locally. This formula instead uses the
 # libraries bundled in the Nmap tarball, links a static OpenSSL built from a
 # resource, and runs ndiff with the system /usr/bin/python3. The bottle built
-# by .github/workflows/nmap-bottle.yml therefore has no Homebrew runtime
+# by .github/workflows/intel-bottle.yml therefore has no Homebrew runtime
 # dependency. It installs the same commands as homebrew-core: nmap, ncat,
 # nping and ndiff.
 class Nmap < Formula

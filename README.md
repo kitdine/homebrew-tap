@@ -19,6 +19,17 @@ brew install kitdine/tap/nmap
 Same commands as homebrew-core's nmap (`nmap`, `ncat`, `nping`, `ndiff`), built
 with Nmap's bundled libraries and a static OpenSSL, so it has no Homebrew
 runtime dependency. Its Intel macOS bottle is built by
-`.github/workflows/nmap-bottle.yml` (run manually after bumping the version)
+`.github/workflows/intel-bottle.yml` (run manually after bumping the version)
 and published as a release asset. homebrew-core's `nmap` must be uninstalled
 first, since both are named `nmap`.
+
+## git (self-contained, Intel macOS bottle)
+
+```bash
+brew install kitdine/tap/git
+```
+
+Same files as homebrew-core's git, including `git-credential-osxkeychain`,
+`git-credential-netrc`, `git-jump`, and the default `osxkeychain` helper, but
+with pcre2 and gettext linked statically. Built by the same workflow as nmap.
+homebrew-core's `git` must be uninstalled first, since both are named `git`.
