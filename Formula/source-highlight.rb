@@ -21,6 +21,11 @@ class SourceHighlight < Formula
     regex(/href=.*?source-highlight[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
+  bottle do
+    root_url "https://github.com/kitdine/homebrew-tap/releases/download/source-highlight-3.1.9"
+    sha256 sequoia: "a85a753f449042a1418efd9adb49c313f323ec7df26f84676c64184d6816b14c"
+  end
+
   depends_on :macos
 
   # Linked statically; used only at build time.
