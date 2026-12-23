@@ -13,13 +13,13 @@ on:
         description: Formula to build
         type: choice
         required: true
-        options: [nmap, git, source-highlight, gnu-tar]
+        options: [nmap, git, source-highlight, gnu-tar, gnupg]
 
 permissions:
   contents: write
 
 concurrency:
-  group: intel-bottle
+  group: intel-bottle-${{ inputs.formula }}
   cancel-in-progress: false
 
 jobs:
