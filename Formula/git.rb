@@ -26,6 +26,11 @@ class Git < Formula
     regex(/href=.*?git[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
+  bottle do
+    root_url "https://github.com/kitdine/homebrew-tap/releases/download/git-2.98.0"
+    sha256 sequoia: "5134d90660962be558d215652e7834c3c3fb667209fa4e2733942c6c8d5df478"
+  end
+
   depends_on :macos
 
   uses_from_macos "curl"
