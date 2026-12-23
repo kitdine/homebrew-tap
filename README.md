@@ -43,3 +43,13 @@ brew install kitdine/tap/source-highlight
 Same files as homebrew-core's source-highlight, but with boost linked
 statically. Built by the same workflow as nmap and git. homebrew-core's
 `source-highlight` must be uninstalled first, since both have the same name.
+
+## gnu-tar (Intel macOS bottle)
+
+```bash
+brew install kitdine/tap/gnu-tar
+```
+
+Same files as homebrew-core's gnu-tar (`gtar`), linked only to system libraries.
+Built by the same workflow as nmap and git. homebrew-core's `gnu-tar` must be
+uninstalled first, since both have the same name.
