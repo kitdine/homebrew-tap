@@ -83,7 +83,8 @@ class Nmap < Formula
 
   test do
     %w[nmap ncat nping].each do |cmd|
-      assert_match version.to_s, shell_output("#{bin}/#{cmd} --version")
+      # ncat prints its version on stderr.
+      assert_match version.to_s, shell_output("#{bin}/#{cmd} --version 2>&1")
     end
 
     # No dynamic library outside the OS may be linked.
