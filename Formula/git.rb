@@ -247,8 +247,9 @@ class Git < Formula
     assert_equal "osxkeychain", shell_output("#{bin}/git config --system credential.helper").strip
 
     # PCRE support and translations are compiled in.
-    (testpath/"haunted").write "spooky\n"
-    assert_equal "haunted:1:spooky\n", shell_output("#{bin}/git grep -nP '^sp(?=ooky)'")
+    (testpath/"pcre.txt").write "spooky\n"
+    system bin/"git", "add", "pcre.txt"
+    assert_equal "pcre.txt:1:spooky\n", shell_output("#{bin}/git grep -nP '^sp(?=ooky)'")
     assert_path_exists share/"locale/de/LC_MESSAGES/git.mo"
 
     # git-send-email's Perl modules load.
