@@ -195,13 +195,6 @@ class Graphviz < Formula
     ENV.append "CPPFLAGS", "-I#{deps}/include"
     ENV.append "LDFLAGS", "-L#{deps}/lib"
 
-    resource("cargo-c").stage do
-      resource("cargo-c-lock").stage(Pathname.pwd)
-      system "cargo", "install", "--locked", "--path", ".", "--root", tools/"cargo-c",
-             "--features", "vendored-openssl"
-    end
-    ENV.prepend_path "PATH", tools/"cargo-c/bin"
-
     autotools = ["--prefix=#{deps}", "--disable-static", "--enable-shared", "--disable-silent-rules"]
     cmake = %W[
       -DCMAKE_BUILD_TYPE=Release
@@ -248,10 +241,6 @@ class Graphviz < Formula
       system "./configure", *autotools, "--without-brotli", "--without-harfbuzz"
       system "make", "install"
     end
-    resource("fribidi").stage do
-      system "./configure", *autotools
-      system "make", "install"
-    end
     resource("libtool").stage do
       cd "libltdl" do
         system "./configure", *autotools, "--enable-ltdl-install"
@@ -270,6 +259,9 @@ class Graphviz < Formula
       meson_install.call("--localstatedir=#{var}", "-Dintrospection=disabled", "-Dnls=disabled",
                          "-Dtests=false", "-Ddtrace=disabled", "-Dsysprof=disabled",
                          "-Dman-pages=disabled", "-Dbsymbolic_functions=false")
+    end
+    resource("fribidi").stage do
+      meson_install.call("-Ddocs=false", "-Dbin=false", "-Dtests=false")
     end
     resource("pixman").stage do
       meson_install.call("-Dtests=disabled", "-Ddemos=disabled", "-Dgtk=disabled")
@@ -295,6 +287,12 @@ class Graphviz < Formula
       meson_install.call("-Dfontconfig=enabled", "-Dcairo=enabled", "-Dfreetype=enabled", "-Dxft=disabled",
                          "-Dlibthai=disabled", "-Dintrospection=disabled", "-Dsysprof=disabled")
     end
+    resource("cargo-c").stage do
+      resource("cargo-c-lock").stage(Pathname.pwd)
+      system "cargo", "install", "--locked", "--path", ".", "--root", tools/"cargo-c",
+             "--features", "vendored-openssl"
+    end
+    ENV.prepend_path "PATH", tools/"cargo-c/bin"
     resource("librsvg").stage do
       # cargo-c installs to the wrong place without this; see homebrew-core's librsvg.
       with_env(DESTDIR: "/") do
